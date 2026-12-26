@@ -6,9 +6,14 @@ const DEFAULT_SETTINGS = {
 };
 
 const ALLOW_RULE_START = 10000;
-const YOUTUBE_SCRIPT_ID = "camelot-youtube-main";
+const YOUTUBE_SCRIPT_PREFIX = "camelot-youtube-";
+const YOUTUBE_MATCHES = [
+  "*://*.youtube.com/*",
+  "*://*.youtube-nocookie.com/*",
+  "*://*.youtubekids.com/*"
+];
 const tabCounts = new Map();
-let youtubeScriptSync = Promise.resolve();
+let syncQueue = Promise.resolve();
 
 function normalizeHost(value) {
   return String(value || "")
@@ -55,38 +60,62 @@ async function syncAllowRules() {
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
 }
 
-async function syncYoutubeScript() {
+async function loadJson(path) {
+  return (await fetch(chrome.runtime.getURL(path))).json();
+}
+
+// The files in youtube/ are generated from uBlock Origin by tools/update-youtube.sh.
+async function syncYoutubeScripts() {
   const { allowlistedSites } = await getSettings();
-  const youtubePaused = allowlistedSites
+  const paused = allowlistedSites
     .map(normalizeHost)
     .some((host) => host === "youtube.com" || host.endsWith(".youtube.com"));
 
-  const registered = await chrome.scripting.getRegisteredContentScripts({
-    ids: [YOUTUBE_SCRIPT_ID]
-  });
+  const build = await loadJson("youtube/build.json");
+  const version = `${build.ublock.slice(0, 8)}-${build.uassets.slice(0, 8)}`;
+  const common = {
+    matches: YOUTUBE_MATCHES,
+    allFrames: true,
+    runAt: "document_start",
+    persistAcrossSessions: true
+  };
+  const wanted = paused ? [] : [
+    { id: "main", js: build.scripts.main, world: "MAIN", matchOriginAsFallback: true },
+    { id: "isolated", js: build.scripts.isolated, world: "ISOLATED", matchOriginAsFallback: true },
+    { id: "css", js: build.cosmeticScripts, css: ["content/youtube.css"], world: "ISOLATED" }
+  ]
+    .filter((script) => script.js.length)
+    .map((script) => ({
+      ...common,
+      ...script,
+      id: `${YOUTUBE_SCRIPT_PREFIX}${script.id}-${version}`
+    }));
 
-  if (registered.length) {
-    await chrome.scripting.unregisterContentScripts({ ids: [YOUTUBE_SCRIPT_ID] });
-  }
+  const registered = (await chrome.scripting.getRegisteredContentScripts())
+    .map((script) => script.id)
+    .filter((id) => id.startsWith(YOUTUBE_SCRIPT_PREFIX));
+  const wantedIds = wanted.map((script) => script.id);
+  const stale = registered.filter((id) => !wantedIds.includes(id));
+  const missing = wanted.filter((script) => !registered.includes(script.id));
 
-  if (!youtubePaused) {
-    await chrome.scripting.registerContentScripts([{
-      id: YOUTUBE_SCRIPT_ID,
-      matches: ["*://*.youtube.com/*"],
-      js: ["content/youtube-main.js"],
-      runAt: "document_start",
-      world: "MAIN",
-      allFrames: false,
-      persistAcrossSessions: true
-    }]);
+  // Change only what differs, so a page never loads while scripts are missing.
+  if (missing.length) {
+    await chrome.storage.session.clear();
+    for (const id of build.cosmetic) {
+      await chrome.storage.local.set({ [`css.specific.${id}`]: await loadJson(`youtube/css/${id}.json`) });
+    }
   }
+  if (stale.length) await chrome.scripting.unregisterContentScripts({ ids: stale });
+  if (missing.length) await chrome.scripting.registerContentScripts(missing);
 }
 
-function queueYoutubeScriptSync() {
-  youtubeScriptSync = youtubeScriptSync
-    .then(syncYoutubeScript)
-    .catch((error) => console.warn("Unable to sync YouTube protection", error));
-  return youtubeScriptSync;
+function queueSync() {
+  const run = syncQueue.then(async () => {
+    await syncAllowRules();
+    await syncYoutubeScripts();
+  });
+  syncQueue = run.catch((error) => console.warn("Unable to sync protection", error));
+  return run;
 }
 
 async function setSiteEnabled(rawHost, enabled) {
@@ -106,8 +135,7 @@ async function setSiteEnabled(rawHost, enabled) {
 
   const allowlistedSites = [...sites].sort();
   await chrome.storage.local.set({ allowlistedSites });
-  await syncAllowRules();
-  await queueYoutubeScriptSync();
+  await queueSync();
   return { enabled, allowlistedSites };
 }
 
@@ -136,13 +164,11 @@ async function recordBlocked(tabId, amount = 1) {
 chrome.runtime.onInstalled.addListener(async () => {
   const existing = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
   await chrome.storage.local.set({ ...DEFAULT_SETTINGS, ...existing });
-  await syncAllowRules();
-  await queueYoutubeScriptSync();
+  await queueSync();
 });
 
 chrome.runtime.onStartup.addListener(async () => {
-  await syncAllowRules();
-  await queueYoutubeScriptSync();
+  await queueSync();
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => tabCounts.delete(tabId));
@@ -155,13 +181,24 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 
 if (chrome.declarativeNetRequest.onRuleMatchedDebug) {
   chrome.declarativeNetRequest.onRuleMatchedDebug.addListener((details) => {
-    if (details.rule.ruleId < ALLOW_RULE_START) {
+    if (details.rule.rulesetId === "core_rules") {
       recordBlocked(details.tabId, 1);
     }
   });
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  // Requests from uBlock's cosmetic filtering scripts.
+  if (message?.what === "insertCSS" || message?.what === "removeCSS") {
+    if (typeof sender.tab?.id !== "number") return false;
+    chrome.scripting[message.what]({
+      css: message.css,
+      origin: "USER",
+      target: { tabId: sender.tab.id, frameIds: [sender.frameId] }
+    }).catch(() => {});
+    return false;
+  }
+
   const handle = async () => {
     if (message?.type === "GET_STATE") {
       const host = normalizeHost(message.host);
@@ -202,4 +239,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
-queueYoutubeScriptSync();
+// uBlock's cosmetic filtering script caches its results in session storage.
+chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS" });
+queueSync().catch(() => {});

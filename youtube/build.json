@@ -1,0 +1,28 @@
+{
+  "ublock": "62555e27161c844c94b1856bedd580070cd73504 2026-12-25T16:19:50-05:00",
+  "uassets": "5ff1f211c5b3bc78c1f80962de52a3a31a6d1e2d 2026-12-27T01:53:02+09:00",
+  "scripts": {
+    "main": [
+      "youtube/main/scriptlet-begin.js",
+      "youtube/main/ublock-filters.js",
+      "youtube/main/scriptlet-end.js"
+    ],
+    "isolated": [
+      "youtube/isolated/scriptlet-begin.js",
+      "youtube/isolated/ublock-filters.js",
+      "youtube/isolated/scriptlet-end.js"
+    ]
+  },
+  "cosmetic": [
+    "ublock-filters",
+    "easylist"
+  ],
+  "cosmeticScripts": [
+    "youtube/css/css-api.js",
+    "youtube/css/isolated-api.js",
+    "youtube/css/css-procedural-api.js",
+    "youtube/css/ublock-filters.js",
+    "youtube/css/easylist.js",
+    "youtube/css/css-specific.js"
+  ]
+}

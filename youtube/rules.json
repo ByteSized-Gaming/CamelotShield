@@ -1,0 +1,447 @@
+[
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "excludedInitiatorDomains": [
+    "ads.youtube.com"
+   ],
+   "requestDomains": [
+    "ads.youtube.com"
+   ]
+  },
+  "id": 1,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "initiatorDomains": [
+    "youtube.com"
+   ],
+   "resourceTypes": [
+    "xmlhttprequest"
+   ],
+   "urlFilter": "||googlevideo.com/initplayback?source=youtube&*c=tvhtml5&*oad="
+  },
+  "id": 2,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "domainType": "thirdParty",
+   "initiatorDomains": [
+    "youtube.com"
+   ],
+   "resourceTypes": [
+    "media"
+   ],
+   "urlFilter": "_ad_"
+  },
+  "id": 3,
+  "priority": 10
+ },
+ {
+  "action": {
+   "redirect": {
+    "transform": {
+     "queryTransform": {
+      "removeParams": [
+       "pp"
+      ]
+     }
+    }
+   },
+   "type": "redirect"
+  },
+  "condition": {
+   "requestDomains": [
+    "youtube.com"
+   ],
+   "resourceTypes": [
+    "image",
+    "main_frame",
+    "sub_frame",
+    "xmlhttprequest"
+   ],
+   "urlFilter": "^pp="
+  },
+  "id": 4
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/youtubei/v1/log_event"
+  },
+  "id": 5,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "resourceTypes": [
+    "image"
+   ],
+   "urlFilter": ".youtube.com/attribution_link?"
+  },
+  "id": 6,
+  "priority": 10
+ },
+ {
+  "action": {
+   "redirect": {
+    "extensionPath": "/youtube/web_accessible_resources/noop.txt"
+   },
+   "type": "redirect"
+  },
+  "condition": {
+   "domainType": "thirdParty",
+   "resourceTypes": [
+    "xmlhttprequest"
+   ],
+   "urlFilter": "||ads.youtube.com/|"
+  },
+  "id": 7,
+  "priority": 11
+ },
+ {
+  "action": {
+   "redirect": {
+    "transform": {
+     "queryTransform": {
+      "removeParams": [
+       "si"
+      ]
+     }
+    }
+   },
+   "type": "redirect"
+  },
+  "condition": {
+   "resourceTypes": [
+    "main_frame"
+   ],
+   "urlFilter": "||youtube.com/shorts/*^si="
+  },
+  "id": 8
+ },
+ {
+  "action": {
+   "redirect": {
+    "transform": {
+     "queryTransform": {
+      "removeParams": [
+       "si"
+      ]
+     }
+    }
+   },
+   "type": "redirect"
+  },
+  "condition": {
+   "resourceTypes": [
+    "main_frame"
+   ],
+   "urlFilter": "://youtube.com/@*?si="
+  },
+  "id": 9
+ },
+ {
+  "action": {
+   "redirect": {
+    "transform": {
+     "queryTransform": {
+      "removeParams": [
+       "si"
+      ]
+     }
+    }
+   },
+   "type": "redirect"
+  },
+  "condition": {
+   "resourceTypes": [
+    "main_frame"
+   ],
+   "urlFilter": "||youtube.com/post/*^si="
+  },
+  "id": 10
+ },
+ {
+  "action": {
+   "redirect": {
+    "transform": {
+     "queryTransform": {
+      "removeParams": [
+       "si"
+      ]
+     }
+    }
+   },
+   "type": "redirect"
+  },
+  "condition": {
+   "resourceTypes": [
+    "main_frame"
+   ],
+   "urlFilter": "||youtube.com/live/*^si="
+  },
+  "id": 11
+ },
+ {
+  "action": {
+   "redirect": {
+    "transform": {
+     "queryTransform": {
+      "removeParams": [
+       "is"
+      ]
+     }
+    }
+   },
+   "type": "redirect"
+  },
+  "condition": {
+   "resourceTypes": [
+    "main_frame"
+   ],
+   "urlFilter": "||youtube.com/live/*^is="
+  },
+  "id": 12
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "initiatorDomains": [
+    "youtube.com"
+   ],
+   "requestDomains": [
+    "googlesyndication.com"
+   ]
+  },
+  "id": 13,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "allow"
+  },
+  "condition": {
+   "initiatorDomains": [
+    "music.youtube.com",
+    "tv.youtube.com"
+   ],
+   "resourceTypes": [
+    "xmlhttprequest"
+   ],
+   "urlFilter": "||youtube.com/get_video_info?"
+  },
+  "id": 14,
+  "priority": 30
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/pagead/"
+  },
+  "id": 15,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/youtubei/v1/player/ad_break"
+  },
+  "id": 16,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "domainType": "firstParty",
+   "urlFilter": "||youtube.com/get_video_info?*adunit"
+  },
+  "id": 17,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "requestDomains": [
+    "fcmatch.youtube.com"
+   ]
+  },
+  "id": 18,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube-nocookie.com/api/stats/atr?ns="
+  },
+  "id": 19,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube-nocookie.com/api/stats/qoe?"
+  },
+  "id": 20,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube-nocookie.com/ptracking?"
+  },
+  "id": 21,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube-nocookie.com/robots.txt?"
+  },
+  "id": 22,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube-nocookie.com/youtubei/v1/log_event?"
+  },
+  "id": 23,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/api/stats/ads?"
+  },
+  "id": 24,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/api/stats/qoe?*page&ns=yt&fexp=v1%*&event=streamingstats&"
+  },
+  "id": 25,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/get_video?"
+  },
+  "id": 26,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/pcs/activeview?"
+  },
+  "id": 27,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/ptracking?html5=1&video_id=*&cpn=*&ei=*&ptk=youtube_*&pltype=content"
+  },
+  "id": 28,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/set_awesome?"
+  },
+  "id": 29,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtubekids.com/api/stats/ads?"
+  },
+  "id": 30,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtubekids.com/api/stats/qoe?"
+  },
+  "id": 31,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtubekids.com/ptracking?"
+  },
+  "id": 32,
+  "priority": 10
+ },
+ {
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtubekids.com/youtubei/v1/log_event?"
+  },
+  "id": 33,
+  "priority": 10
+ }
+]

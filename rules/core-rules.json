@@ -135,45 +135,5 @@
         "xmlhttprequest"
       ]
     }
-  },
-  {
-    "id": 4,
-    "priority": 5,
-    "action": { "type": "block" },
-    "condition": {
-      "urlFilter": "||youtube.com/pagead/",
-      "initiatorDomains": ["youtube.com"],
-      "resourceTypes": ["other", "ping", "script", "xmlhttprequest"]
-    }
-  },
-  {
-    "id": 5,
-    "priority": 5,
-    "action": { "type": "block" },
-    "condition": {
-      "urlFilter": "||youtube.com/api/stats/ads",
-      "initiatorDomains": ["youtube.com"],
-      "resourceTypes": ["other", "ping", "xmlhttprequest"]
-    }
-  },
-  {
-    "id": 6,
-    "priority": 5,
-    "action": { "type": "block" },
-    "condition": {
-      "urlFilter": "||youtube.com/pcs/activeview",
-      "initiatorDomains": ["youtube.com"],
-      "resourceTypes": ["image", "other", "ping", "xmlhttprequest"]
-    }
-  },
-  {
-    "id": 7,
-    "priority": 5,
-    "action": { "type": "block" },
-    "condition": {
-      "urlFilter": "||youtube.com/get_video_info?*=adunit&",
-      "initiatorDomains": ["youtube.com"],
-      "resourceTypes": ["other", "xmlhttprequest"]
-    }
   }
 ]
