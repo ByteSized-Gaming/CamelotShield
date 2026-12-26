@@ -1,18 +1,8 @@
+// Optional, off by default. Mutes, speeds up and skips ads that still play.
+// No real viewer does this, so it is the easiest layer for YouTube to notice.
 (() => {
   "use strict";
 
-  const host = location.hostname.toLowerCase().replace(/^www\./, "");
-  const hiddenSelectors = [
-    "#masthead-ad",
-    "#player-ads",
-    ".ytp-ad-image-overlay",
-    ".ytp-ad-overlay-container",
-    "ytd-ad-slot-renderer",
-    "ytd-display-ad-renderer",
-    "ytd-in-feed-ad-layout-renderer",
-    "ytd-promoted-sparkles-web-renderer",
-    "ytm-promoted-sparkles-web-renderer"
-  ];
   const skipSelectors = [
     ".ytp-ad-skip-button",
     ".ytp-ad-skip-button-modern",
@@ -24,13 +14,6 @@
   let activeVideo;
   let originalVideoState;
   let timer;
-
-  function installCosmeticStyle() {
-    const style = document.createElement("style");
-    style.id = "camelot-shield-youtube-style";
-    style.textContent = `${hiddenSelectors.join(",")} { display: none !important; }`;
-    (document.head || document.documentElement).append(style);
-  }
 
   function restoreVideo() {
     if (!activeVideo || !originalVideoState) return;
@@ -100,7 +83,6 @@
   }
 
   function start() {
-    installCosmeticStyle();
     const observer = new MutationObserver(processPlayer);
     observer.observe(document.documentElement, {
       attributes: true,
@@ -112,11 +94,8 @@
     processPlayer();
   }
 
-  chrome.runtime.sendMessage({ type: "GET_STATE", host }).then((state) => {
-    if (!state?.enabled) return;
-    if (document.documentElement) start();
-    else document.addEventListener("DOMContentLoaded", start, { once: true });
-  }).catch(() => {});
+  if (document.documentElement) start();
+  else document.addEventListener("DOMContentLoaded", start, { once: true });
 
   window.addEventListener("pagehide", () => {
     if (timer) clearInterval(timer);

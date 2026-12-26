@@ -16,11 +16,23 @@ Chrome automatically reloads a page after you pause or resume protection from th
 
 - Network blocking through Chrome's Declarative Net Request API
 - Conservative cosmetic filtering for leftover ad containers
-- Enhanced YouTube protection that strips player ad metadata, skips server-inserted prerolls, and handles player ad states
+- Layered YouTube protection, with a separate switch for each layer in Settings
 - One-click per-site pause/resume control
 - Persistent allowlist management
 - Per-page, daily, and lifetime blocking counts
 - Local-only settings and statistics; no telemetry or remote server
+
+## YouTube layers
+
+| Layer | Default | What it does |
+|---|---|---|
+| Player data | On | Renames ad fields in player responses, so no ads are scheduled |
+| Network | On | Blocks ad and tracking requests |
+| Cosmetic | On | Hides ad boxes with a stylesheet |
+| Skipper | Off | Mutes and fast-forwards ads that still play. Easy to detect |
+| Server-inserted ads | Off | Skips ads joined into the stream. Experimental, easy to detect |
+
+The approach is informed by how uBlock Origin Lite handles YouTube. The code is original: no uBlock Origin code or filter lists are included.
 
 ## Important limits
 
@@ -32,8 +44,10 @@ This is a compact blocker, not a full replacement for uBlock Origin's filter-lis
 - `rules/core-rules.json` — static network-blocking rules
 - `service-worker.js` — settings, allowlist rules, and local statistics
 - `content/cosmetic-filter.js` — hides common visible ad containers
-- `content/youtube-main.js` — removes YouTube player ad data and handles server-inserted prerolls
-- `content/youtube-fallback.js` — skips, mutes, and accelerates player ads that reach the page
+- `content/youtube-main.js` — renames ad fields in YouTube player data
+- `content/youtube.css` — hides YouTube ad boxes
+- `content/youtube-skipper.js` — optional: skips, mutes, and accelerates ads that still play
+- `content/youtube-ssap.js` — optional: skips prerolls joined into the video stream
 - `popup/` — toolbar popup
 - `options/` — allowlist and statistics settings
 - `icons/` — generated toolbar and extension icons

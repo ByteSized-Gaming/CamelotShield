@@ -75,5 +75,24 @@ document.querySelector("#reset-button").addEventListener("click", async () => {
   await load();
 });
 
+const layerInputs = document.querySelectorAll("[data-layer]");
+
+async function loadLayers() {
+  const { youtubeLayers } = await chrome.runtime.sendMessage({ type: "GET_YOUTUBE_LAYERS" });
+  for (const box of layerInputs) box.checked = youtubeLayers[box.dataset.layer];
+}
+
+for (const box of layerInputs) {
+  box.addEventListener("change", async () => {
+    await chrome.runtime.sendMessage({
+      type: "SET_YOUTUBE_LAYER",
+      layer: box.dataset.layer,
+      enabled: box.checked
+    });
+    await loadLayers();
+  });
+}
+
+loadLayers();
 chrome.storage.onChanged.addListener(load);
 load();

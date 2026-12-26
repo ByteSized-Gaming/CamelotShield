@@ -29,6 +29,18 @@
       </section>
 
       <section>
+        <h2>YouTube protection</h2>
+        <p class="description">Reload open YouTube tabs after a change. If YouTube shows a warning, turn layers off one at a time to find the cause.</p>
+        <ul id="layer-list">
+          <li><label><input type="checkbox" data-layer="playerData"> Remove ads from player data</label></li>
+          <li><label><input type="checkbox" data-layer="network"> Block ad and tracking requests</label></li>
+          <li><label><input type="checkbox" data-layer="cosmetic"> Hide ad boxes on the page</label></li>
+          <li><label><input type="checkbox" data-layer="skipper"> Fast-forward ads that still play (easy to detect)</label></li>
+          <li><label><input type="checkbox" data-layer="ssap"> Skip ads joined into the video (experimental, easy to detect)</label></li>
+        </ul>
+      </section>
+
+      <section>
         <h2>Local statistics</h2>
         <p class="description">Counts are stored only in Chrome on this computer.</p>
         <div class="stat-row">

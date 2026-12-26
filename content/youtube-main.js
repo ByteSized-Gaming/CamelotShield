@@ -1,156 +1,127 @@
+// Runs in the page (MAIN world) on YouTube, before any page script.
+//
+// Renames ad fields in player data so the player finds no ads to schedule.
+// Only the few requests that carry player data are touched, and native
+// functions are wrapped with Proxy, not replaced with custom functions.
 (() => {
   "use strict";
 
-  if (window.__camelotShieldYoutubeMain) return;
-  window.__camelotShieldYoutubeMain = true;
+  const AD_KEYS = ["adPlacements", "adSlots", "playerAds"];
+  const AD_KEY_TEXT = /"(?:adPlacements|adSlots|playerAds)"(?=\s*:)/g;
+  const PLAYER_PATH = /^\/(?:youtubei\/v1\/(?:player|get_watch|reel\/reel_watch_sequence)|playlist|watch)$/;
 
-  const blockedKeys = new Set([
-    "adPlacements",
-    "playerAds",
-    "adSlots",
-    "adBreakHeartbeatParams",
-    "adBreakParams",
-    "adPlaybackContext",
-    "linearAdSequenceRenderer",
-    "adSlotRenderer",
-    "displayAdRenderer",
-    "inFeedAdLayoutRenderer",
-    "mastheadAdRenderer",
-    "promotedSparklesWebRenderer",
-    "promotedVideoRenderer"
-  ]);
-
-  const originalJsonParse = JSON.parse.bind(JSON);
-  const ssapEntities = new Map();
-  let lastUrl = location.href;
-
-  function looksLikePlayerData(value) {
-    if (!value || typeof value !== "object") return false;
+  function isPlayerUrl(value) {
     try {
-      return Boolean(
-        value.responseContext ||
-        value.videoDetails ||
-        value.playabilityStatus ||
-        value.playerResponse ||
-        value.playerConfig ||
-        value.adPlacements ||
-        value.playerAds ||
-        value.adSlots
-      );
+      const url = new URL(value, location.href);
+      return /(?:^|\.)youtube\.com$/.test(url.hostname) && PLAYER_PATH.test(url.pathname);
     } catch {
       return false;
     }
   }
 
-  function sanitizePlayerData(root) {
-    if (!root || typeof root !== "object") return root;
+  const cleanText = (text) => text.replace(AD_KEY_TEXT, '"no_ads"');
 
-    const queue = [root];
-    const seen = new WeakSet();
-    let inspected = 0;
-
-    while (queue.length && inspected < 8000) {
-      const current = queue.shift();
-      if (!current || typeof current !== "object" || seen.has(current)) continue;
-      seen.add(current);
-      inspected += 1;
-
-      if (current.playerConfig?.audioConfig?.muteOnStart === true) {
-        current.playerConfig.audioConfig.muteOnStart = false;
-      }
-
-      for (const key of Object.keys(current)) {
-        if (blockedKeys.has(key)) {
-          try { delete current[key]; } catch {}
-          continue;
-        }
-
-        const child = current[key];
-        if (child && typeof child === "object") queue.push(child);
+  function cleanObject(data) {
+    if (!data || typeof data !== "object") return data;
+    for (const target of [data, data.playerResponse]) {
+      if (!target || typeof target !== "object") continue;
+      for (const key of AD_KEYS) {
+        if (key in target) delete target[key];
       }
     }
-
-    return root;
+    return data;
   }
 
-  JSON.parse = function camelotShieldJsonParse(...args) {
-    const parsed = originalJsonParse(...args);
-    return looksLikePlayerData(parsed) ? sanitizePlayerData(parsed) : parsed;
-  };
+  // 1. Player data written into the page's own HTML.
+  let initialResponse = cleanObject(window.ytInitialPlayerResponse);
+  try {
+    Object.defineProperty(window, "ytInitialPlayerResponse", {
+      configurable: true,
+      enumerable: true,
+      get: () => initialResponse,
+      set: (value) => { initialResponse = cleanObject(value); }
+    });
+  } catch {}
 
-  const originalResponseJson = Response.prototype.json;
-  Response.prototype.json = function camelotShieldResponseJson(...args) {
-    return originalResponseJson.apply(this, args).then((data) =>
-      looksLikePlayerData(data) ? sanitizePlayerData(data) : data
-    );
-  };
-
-  const originalThen = Promise.prototype.then;
-  Promise.prototype.then = function camelotShieldThen(onFulfilled, onRejected) {
-    if (typeof onFulfilled !== "function") {
-      return originalThen.call(this, onFulfilled, onRejected);
-    }
-
-    const wrapped = function camelotShieldFulfilled(value) {
-      if (looksLikePlayerData(value)) sanitizePlayerData(value);
-      return onFulfilled.call(this, value);
-    };
-    return originalThen.call(this, wrapped, onRejected);
-  };
-
-  function guardInitialValue(propertyName) {
-    let storedValue;
+  // 2. Player data loaded with fetch().
+  async function cleanResponse(response) {
+    if (!response.ok || !response.body) return response;
+    let before;
     try {
-      storedValue = sanitizePlayerData(window[propertyName]);
-      Object.defineProperty(window, propertyName, {
-        configurable: true,
-        enumerable: true,
-        get: () => storedValue,
-        set: (value) => { storedValue = sanitizePlayerData(value); }
-      });
-    } catch {}
-  }
-
-  guardInitialValue("ytInitialPlayerResponse");
-  guardInitialValue("ytInitialData");
-
-  function captureSsapEntity(value) {
-    if (!value || typeof value !== "object") return;
-    if (value.namespace !== "ssap" || value.id == null) return;
-
-    const start = Number(value.start);
-    const end = Number(value.end);
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return;
-    ssapEntities.set(String(value.id), { start, end });
-  }
-
-  const originalArrayPush = Array.prototype.push;
-  Array.prototype.push = function camelotShieldArrayPush(...items) {
-    for (const item of items) captureSsapEntity(item);
-    return Reflect.apply(originalArrayPush, this, items);
-  };
-
-  function skipServerInsertedPreroll(video) {
-    if (!(video instanceof HTMLVideoElement) || !ssapEntities.size) return;
-    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-
-    const entities = [...ssapEntities.values()].sort((a, b) => a.end - b.end);
-    const last = entities[entities.length - 1];
-    const timelineEnd = last.end / 1000;
-    const contentStart = last.start / 1000;
-
-    if (Math.abs(video.duration - timelineEnd) <= 2 && video.currentTime < contentStart - 0.15) {
-      try { video.currentTime = contentStart; } catch {}
+      before = await response.clone().text();
+    } catch {
+      return response;
     }
+    const after = cleanText(before);
+    if (after === before) return response;
+
+    const cleaned = new Response(after, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers
+    });
+    for (const key of ["url", "type", "redirected"]) {
+      Object.defineProperty(cleaned, key, { value: response[key] });
+    }
+    return cleaned;
   }
 
-  document.addEventListener("loadedmetadata", (event) => skipServerInsertedPreroll(event.target), true);
-  document.addEventListener("durationchange", (event) => skipServerInsertedPreroll(event.target), true);
-  document.addEventListener("timeupdate", (event) => skipServerInsertedPreroll(event.target), true);
-  document.addEventListener("yt-navigate-start", () => {
-    if (lastUrl !== location.href) {
-      lastUrl = location.href;
-      ssapEntities.clear();
+  window.fetch = new Proxy(window.fetch, {
+    apply(target, self, args) {
+      const result = Reflect.apply(target, self, args);
+      const input = args[0];
+      const url = input instanceof Request ? input.url : String(input);
+      return isPlayerUrl(url) ? result.then(cleanResponse) : result;
+    }
+  });
+
+  // 3. Player data loaded with XMLHttpRequest.
+  const watched = new WeakSet();
+  const cache = new WeakMap();
+  const xhrProto = XMLHttpRequest.prototype;
+
+  xhrProto.open = new Proxy(xhrProto.open, {
+    apply(target, self, args) {
+      cache.delete(self);
+      if (isPlayerUrl(String(args[1]))) watched.add(self);
+      else watched.delete(self);
+      return Reflect.apply(target, self, args);
+    }
+  });
+
+  for (const name of ["response", "responseText"]) {
+    const descriptor = Object.getOwnPropertyDescriptor(xhrProto, name);
+    Object.defineProperty(xhrProto, name, {
+      ...descriptor,
+      get: new Proxy(descriptor.get, {
+        apply(target, self, args) {
+          const value = Reflect.apply(target, self, args);
+          if (!watched.has(self) || self.readyState !== 4) return value;
+          if (typeof value === "string") {
+            const hit = cache.get(self);
+            if (hit?.before === value) return hit.after;
+            const after = cleanText(value);
+            cache.set(self, { before: value, after });
+            return after;
+          }
+          return self.responseType === "json" ? cleanObject(value) : value;
+        }
+      })
+    });
+  }
+
+  // 4. A same-origin iframe would otherwise hand the page an unfiltered fetch().
+  Node.prototype.appendChild = new Proxy(Node.prototype.appendChild, {
+    apply(target, self, args) {
+      const node = Reflect.apply(target, self, args);
+      if (node instanceof HTMLIFrameElement) {
+        try {
+          if (node.contentWindow?.location.href === "about:blank") {
+            node.contentWindow.fetch = window.fetch;
+          }
+        } catch {}
+      }
+      return node;
     }
   });
 })();

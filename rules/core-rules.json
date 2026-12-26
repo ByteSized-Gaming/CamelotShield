@@ -175,5 +175,15 @@
       "initiatorDomains": ["youtube.com"],
       "resourceTypes": ["other", "xmlhttprequest"]
     }
+  },
+  {
+    "id": 8,
+    "priority": 5,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||youtube.com/youtubei/v1/player/ad_break",
+      "initiatorDomains": ["youtube.com"],
+      "resourceTypes": ["other", "xmlhttprequest"]
+    }
   }
 ]
