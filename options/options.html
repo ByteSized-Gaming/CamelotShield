@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Camelot Shield settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="crest" aria-hidden="true">C</div>
+        <div>
+          <h1>Camelot Shield</h1>
+          <p>Settings remain on this device.</p>
+        </div>
+      </header>
+
+      <section>
+        <h2>Allowed sites</h2>
+        <p class="description">Protection is paused on these sites. Add only the domain, such as <code>example.com</code>.</p>
+        <form id="add-form">
+          <input id="site-input" type="text" inputmode="url" autocomplete="off" placeholder="example.com" aria-label="Website domain">
+          <button type="submit">Add site</button>
+        </form>
+        <p id="form-message" class="message" role="status"></p>
+        <ul id="site-list"></ul>
+        <p id="empty-state" class="empty">No allowed sites. Protection is active everywhere.</p>
+      </section>
+
+      <section>
+        <h2>Local statistics</h2>
+        <p class="description">Counts are stored only in Chrome on this computer.</p>
+        <div class="stat-row">
+          <span><strong id="today-count">0</strong> blocked today</span>
+          <span><strong id="total-count">0</strong> blocked all time</span>
+        </div>
+        <button id="reset-button" class="secondary" type="button">Reset statistics</button>
+      </section>
+
+      <section>
+        <h2>Privacy</h2>
+        <p class="description">Camelot Shield does not collect browsing history, transmit analytics, or contact a remote server. Its rules and settings live inside the extension.</p>
+      </section>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

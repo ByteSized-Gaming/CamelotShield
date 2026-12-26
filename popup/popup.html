@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Camelot Shield</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="panel">
+      <header class="brand">
+        <div class="crest" aria-hidden="true">C</div>
+        <div>
+          <h1>Camelot Shield</h1>
+          <p>Ads &amp; trackers stay outside the walls.</p>
+        </div>
+      </header>
+
+      <section class="control" aria-labelledby="status-title">
+        <button id="shield-toggle" class="shield" type="button" aria-pressed="true">
+          <span class="shield-icon" aria-hidden="true">◆</span>
+          <span id="status-title" class="status">Shield is active</span>
+          <span id="site-name" class="site">Loading this site…</span>
+        </button>
+        <p id="hint" class="hint">Select the shield to pause protection on this site.</p>
+      </section>
+
+      <section class="stats" aria-label="Blocking statistics">
+        <div>
+          <strong id="tab-count">0</strong>
+          <span>on this page</span>
+        </div>
+        <div>
+          <strong id="today-count">0</strong>
+          <span>today</span>
+        </div>
+        <div>
+          <strong id="total-count">0</strong>
+          <span>all time</span>
+        </div>
+      </section>
+
+      <footer>
+        <button id="settings-button" class="text-button" type="button">Settings &amp; allowlist</button>
+        <span class="privacy">Private by design</span>
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

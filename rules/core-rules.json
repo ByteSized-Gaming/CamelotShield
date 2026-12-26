@@ -1,0 +1,179 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "2mdn.net",
+        "adform.net",
+        "adnxs.com",
+        "adroll.com",
+        "adsrvr.org",
+        "advertising.com",
+        "amazon-adsystem.com",
+        "bidswitch.net",
+        "casalemedia.com",
+        "contextweb.com",
+        "criteo.com",
+        "criteo.net",
+        "doubleclick.net",
+        "exoclick.com",
+        "googleadservices.com",
+        "googlesyndication.com",
+        "gumgum.com",
+        "lijit.com",
+        "media.net",
+        "openx.net",
+        "outbrain.com",
+        "pubmatic.com",
+        "revcontent.com",
+        "rubiconproject.com",
+        "sharethrough.com",
+        "smartadserver.com",
+        "taboola.com",
+        "teads.tv",
+        "triplelift.com",
+        "yieldmo.com"
+      ],
+      "resourceTypes": [
+        "csp_report",
+        "font",
+        "image",
+        "media",
+        "object",
+        "other",
+        "ping",
+        "script",
+        "sub_frame",
+        "stylesheet",
+        "websocket",
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "amplitude.com",
+        "app-measurement.com",
+        "branch.io",
+        "chartbeat.com",
+        "clarity.ms",
+        "clicky.com",
+        "demdex.net",
+        "fullstory.com",
+        "hotjar.com",
+        "hotjar.io",
+        "kissmetrics.io",
+        "mixpanel.com",
+        "mxpnl.com",
+        "newrelic.com",
+        "nr-data.net",
+        "omtrdc.net",
+        "optimizely.com",
+        "quantserve.com",
+        "scorecardresearch.com",
+        "segment.com",
+        "segment.io",
+        "sentry.io",
+        "statcounter.com"
+      ],
+      "domainType": "thirdParty",
+      "resourceTypes": ["image", "other", "ping", "script", "websocket", "xmlhttprequest"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "ad.gt",
+        "adkernel.com",
+        "adition.com",
+        "admixer.net",
+        "adpushup.com",
+        "adsafeprotected.com",
+        "adscale.de",
+        "adzerk.net",
+        "bidr.io",
+        "bluekai.com",
+        "bttrack.com",
+        "districtm.io",
+        "everesttech.net",
+        "eyeota.net",
+        "id5-sync.com",
+        "imrworldwide.com",
+        "indexww.com",
+        "krxd.net",
+        "mathtag.com",
+        "moatads.com",
+        "onaudience.com",
+        "rlcdn.com",
+        "serving-sys.com",
+        "simpli.fi",
+        "sitescout.com",
+        "spotxchange.com",
+        "tapad.com",
+        "turn.com",
+        "undertone.com",
+        "w55c.net"
+      ],
+      "resourceTypes": [
+        "image",
+        "media",
+        "object",
+        "other",
+        "ping",
+        "script",
+        "sub_frame",
+        "websocket",
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 5,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||youtube.com/pagead/",
+      "initiatorDomains": ["youtube.com"],
+      "resourceTypes": ["other", "ping", "script", "xmlhttprequest"]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 5,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||youtube.com/api/stats/ads",
+      "initiatorDomains": ["youtube.com"],
+      "resourceTypes": ["other", "ping", "xmlhttprequest"]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 5,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||youtube.com/pcs/activeview",
+      "initiatorDomains": ["youtube.com"],
+      "resourceTypes": ["image", "other", "ping", "xmlhttprequest"]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 5,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||youtube.com/get_video_info?*=adunit&",
+      "initiatorDomains": ["youtube.com"],
+      "resourceTypes": ["other", "xmlhttprequest"]
+    }
+  }
+]
